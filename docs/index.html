@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Dictation Codex | muhib-karim</title>
+  <meta name="description" content="Offline Windows voice dictation built in C# and .NET 8 WPF (MVVM): SHA-256 verified whisper.cpp GGML models and NAudio.">
+  <meta property="og:title" content="Voice Dictation Codex">
+  <meta property="og:description" content="Offline Windows voice dictation built in C# and .NET 8 WPF (MVVM): SHA-256 verified whisper.cpp GGML models and NAudio.">
+  <meta property="og:image" content="https://muhib-karim.github.io/VoiceDicatationCodex/assets/brand/banner.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/logo.svg">
+  <style>
+    :root {
+      --bg: #F6F4EE;
+      --surface: #EAE5DA;
+      --ink: #15181C;
+      --muted: #4B5563;
+      --accent: #0F766E;
+      --accent2: #1D4ED8;
+      --btn-fg: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .bar { height: 6px; background: var(--accent); width: 100%; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 72px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand img { width: 40px; height: 40px; border-radius: 6px; }
+    .brand strong { font-size: 20px; font-weight: 700; }
+    .nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--btn-fg); }
+    .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; font-weight: 700; }
+    .hero p { font-size: 20px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 44px; }
+    .metric { background: var(--surface); border-radius: 6px; padding: 18px 20px; }
+    .metric strong { display: block; font-size: 20px; font-weight: 700; color: var(--ink); }
+    .metric span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .cmd-panel { background: var(--surface); border-radius: 8px; padding: 24px; margin-bottom: 44px; }
+    .cmd-panel h2 { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
+    .cmd-box { background: #15181C; color: #F6F4EE; border-radius: 6px; padding: 14px 16px; font-size: 15px; overflow-x: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 36px; }
+    .card { background: var(--surface); border-radius: 8px; padding: 24px; }
+    .kicker { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .card h3 { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
+    .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+    .card li { margin: 6px 0; }
+    .poster { width: 100%; border-radius: 8px; display: block; }
+    .footer { margin-top: 56px; font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://github.com/muhib-karim/VoiceDicatationCodex">
+        <img src="./assets/brand/logo.svg" alt="Voice Dictation Codex logo">
+        <strong>Voice Dictation Codex</strong>
+      </a>
+      <div class="nav">
+        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex">GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/muhib-karim/VoiceDicatationCodex#readme">Documentation</a>
+      </div>
+    </header>
+    <section class="hero">
+      <h1>Voice Dictation Codex</h1>
+      <p>Offline Windows voice dictation built in C# and .NET 8 WPF (MVVM): SHA-256 verified whisper.cpp GGML models and NAudio.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/muhib-karim/VoiceDicatationCodex">View Repository</a>
+        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex/releases">Releases</a>
+        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex/blob/main/SECURITY.md">Security</a>
+      </div>
+    </section>
+    <section class="metrics"><div class="metric"><strong>.NET 8 WPF</strong><span>Clean C# MVVM desktop architecture</span></div><div class="metric"><strong>SHA-256 Models</strong><span>Verified whisper.cpp GGML weights</span></div><div class="metric"><strong>100% Offline</strong><span>NAudio mic capture, zero cloud keys</span></div></section>
+    <section class="cmd-panel">
+      <h2>Quickstart</h2>
+      <div class="cmd-box">git clone https://github.com/muhib-karim/VoiceDicatationCodex.git &amp;&amp; cd VoiceDicatationCodex &amp;&amp; dotnet build</div>
+    </section>
+    <section class="grid">
+        <div class="card">
+          <div class="kicker" style="color:#0F766E">01 CAPTURE</div>
+          <h3>Windows Audio</h3>
+          <ul><li>Low-overhead NAudio microphone capture</li><li>Native .NET 8 WPF MVVM user interface</li><li>Zero cloud accounts or external API keys</li><li>Runs completely offline on local hardware</li></ul>
+        </div>
+        <div class="card">
+          <div class="kicker" style="color:#1D4ED8">02 VERIFY</div>
+          <h3>Trusted Models</h3>
+          <ul><li>Downloads whisper.cpp GGML model files</li><li>Verifies SHA-256 checksums before execution</li><li>Isolates inference in local Whisper process</li><li>Deterministic catalog and model lifecycle</li></ul>
+        </div>
+        <div class="card">
+          <div class="kicker" style="color:#0F766E">03 BUILD</div>
+          <h3>CI and Security</h3>
+          <ul><li>Automated .NET build and test workflows</li><li>C# CodeQL static security scanning</li><li>Dependabot NuGet maintenance enabled</li><li>MIT open-source Windows desktop utility</li></ul>
+        </div></section>
+    <img class="poster" src="./assets/brand/poster.png" alt="Voice Dictation Codex architecture overview">
+    <footer class="footer">
+      <span>MIT License · muhib-karim/VoiceDicatationCodex</span>
+      <span><a href="https://github.com/muhib-karim/VoiceDicatationCodex">Source</a> · <a href="https://github.com/muhib-karim/VoiceDicatationCodex/issues">Issues</a></span>
+    </footer>
+  </div>
+</body>
+</html>
