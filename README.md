@@ -1,6 +1,20 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="VoiceDictationCodex banner" width="100%" />
+  <img src="docs/assets/brand/banner.png" alt="VoiceDictationCodex banner" width="100%" />
 </p>
+
+<!-- vet-brand-kit:start -->
+<p align="center">
+  <img src="docs/assets/brand/logo.svg" alt="Voice Dictation Codex logo" width="60" height="60">
+</p>
+
+<p align="center">
+  <a href="https://muhib-karim.github.io/VoiceDicatationCodex/"><img src="docs/assets/brand/btn-site.svg" alt="Live Homepage"></a>
+  <a href="#quick-start"><img src="docs/assets/brand/btn-quickstart.svg" alt="Build &amp; Run"></a>
+  <a href="#architecture"><img src="docs/assets/brand/btn-architecture.svg" alt="Architecture"></a>
+  <a href="SECURITY.md"><img src="docs/assets/brand/btn-security.svg" alt="Security"></a>
+</p>
+<!-- vet-brand-kit:end -->
+
 
 <p align="center"><strong>Offline voice dictation for Windows with local Whisper models.</strong></p>
 
@@ -16,6 +30,13 @@
 ---
 
 VoiceDictationCodex is a Windows desktop app (C#, .NET 8, WPF, MVVM) for speech-to-text that runs **entirely on your machine**. It manages local [whisper.cpp](https://github.com/ggerganov/whisper.cpp) GGML models, captures microphone audio with [NAudio](https://github.com/naudio/NAudio), and drives a local Whisper process. Nothing is sent to a cloud speech API, so there is **no API key to configure**.
+
+
+<!-- vet-poster:start -->
+<p align="center">
+  <img src="docs/assets/brand/poster.png" alt="Voice Dictation Codex architecture overview" width="100%">
+</p>
+<!-- vet-poster:end -->
 
 ## Project status: prototype
 
