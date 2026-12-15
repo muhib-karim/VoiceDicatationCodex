@@ -33,7 +33,7 @@ pub struct VdcVadSummary {
 
 #[inline(always)]
 fn sign_bit(v: f32) -> u32 {
-    u32::from(v >= 0.0)
+    u32::from(v < 0.0)
 }
 
 pub fn analyze_vad_f32(
@@ -49,68 +49,94 @@ pub fn analyze_vad_f32(
     if total_frames == 0 {
         return Ok(VdcVadSummary::default());
     }
+
     if let Some(ref flags) = out_flags {
         if flags.len() < total_frames {
             return Err("out_flags buffer too small");
         }
     }
 
-    let mut flags_opt = out_flags;
-    let mut hangover_remaining: u32 = 0;
-    let mut speech_frames: u32 = 0;
-    let mut max_rms: f32 = 0.0;
-    let inv_frame_len = 1.0 / frame_len as f64;
+    let threshold = if config.energy_threshold.is_finite() {
+        config.energy_threshold.max(0.0)
+    } else {
+        0.015
+    };
+    let zcr_min = if config.zcr_min.is_finite() {
+        config.zcr_min
+    } else {
+        0.005
+    };
+    let zcr_max = if config.zcr_max.is_finite() {
+        config.zcr_max
+    } else {
+        0.45
+    };
+    let hangover = config.hangover_frames;
+
+    let inv_frame_len = 1.0f32 / frame_len as f32;
     let inv_zcr_denom = if frame_len > 1 {
-        1.0 / (frame_len - 1) as f32
+        1.0f32 / (frame_len - 1) as f32
     } else {
         0.0
     };
 
-    for f in 0..total_frames {
-        let frame = &samples[f * frame_len..(f + 1) * frame_len];
-        let mut s0: f64 = 0.0;
-        let mut s1: f64 = 0.0;
-        let mut s2: f64 = 0.0;
-        let mut s3: f64 = 0.0;
+    let mut speech_frames: u32 = 0;
+    let mut max_frame_rms: f32 = 0.0;
+    let mut hangover_remaining: u32 = 0;
+    let mut flags_opt = out_flags;
+
+    for (frame_idx, frame) in samples.chunks_exact(frame_len).enumerate() {
+        let mut s0 = 0.0f32;
+        let mut s1 = 0.0f32;
+        let mut s2 = 0.0f32;
+        let mut s3 = 0.0f32;
         let mut crossings: u32 = 0;
         let mut prev_sign = sign_bit(frame[0]);
 
-        let (chunks4, rem) = frame.as_chunks::<4>();
-        for &[a, b, c, d] in chunks4 {
-            let fa = a as f64;
-            let fb = b as f64;
-            let fc = c as f64;
-            let fd = d as f64;
-            s0 += fa * fa;
-            s1 += fb * fb;
-            s2 += fc * fc;
-            s3 += fd * fd;
+        let (chunks, rem) = frame.as_chunks::<8>();
+        for c in chunks {
+            s0 += c[0] * c[0] + c[4] * c[4];
+            s1 += c[1] * c[1] + c[5] * c[5];
+            s2 += c[2] * c[2] + c[6] * c[6];
+            s3 += c[3] * c[3] + c[7] * c[7];
 
-            let ga = sign_bit(a);
-            let gb = sign_bit(b);
-            let gc = sign_bit(c);
-            let gd = sign_bit(d);
-            crossings += (ga ^ prev_sign) + (gb ^ ga) + (gc ^ gb) + (gd ^ gc);
-            prev_sign = gd;
+            let g0 = sign_bit(c[0]);
+            let g1 = sign_bit(c[1]);
+            let g2 = sign_bit(c[2]);
+            let g3 = sign_bit(c[3]);
+            let g4 = sign_bit(c[4]);
+            let g5 = sign_bit(c[5]);
+            let g6 = sign_bit(c[6]);
+            let g7 = sign_bit(c[7]);
+            crossings += (g0 ^ prev_sign)
+                + (g1 ^ g0)
+                + (g2 ^ g1)
+                + (g3 ^ g2)
+                + (g4 ^ g3)
+                + (g5 ^ g4)
+                + (g6 ^ g5)
+                + (g7 ^ g6);
+            prev_sign = g7;
         }
-        for &v in rem {
-            let fv = v as f64;
-            s0 += fv * fv;
+        let main_len = chunks.len() * 8;
+        for (idx, &v) in rem.iter().enumerate() {
+            s0 += v * v;
             let g = sign_bit(v);
-            crossings += g ^ prev_sign;
+            if main_len + idx > 0 {
+                crossings += g ^ prev_sign;
+            }
             prev_sign = g;
         }
 
-        let rms = (((s0 + s1) + (s2 + s3)) * inv_frame_len).sqrt() as f32;
-        if rms > max_rms {
-            max_rms = rms;
+        let rms = (((s0 + s1) + (s2 + s3)) * inv_frame_len).sqrt();
+        if rms > max_frame_rms {
+            max_frame_rms = rms;
         }
         let zcr = crossings as f32 * inv_zcr_denom;
+        let active = rms >= threshold && zcr >= zcr_min && zcr <= zcr_max;
 
-        let raw_speech =
-            rms >= config.energy_threshold && zcr >= config.zcr_min && zcr <= config.zcr_max;
-        let is_speech = if raw_speech {
-            hangover_remaining = config.hangover_frames;
+        let is_speech = if active {
+            hangover_remaining = hangover;
             true
         } else if hangover_remaining > 0 {
             hangover_remaining -= 1;
@@ -123,14 +149,15 @@ pub fn analyze_vad_f32(
             speech_frames += 1;
         }
         if let Some(ref mut flags) = flags_opt {
-            flags[f] = u8::from(is_speech);
+            flags[frame_idx] = u8::from(is_speech);
         }
     }
 
+    let total_u32 = total_frames as u32;
     Ok(VdcVadSummary {
-        total_frames: total_frames as u32,
+        total_frames: total_u32,
         speech_frames,
-        speech_ratio: speech_frames as f32 / total_frames as f32,
-        max_frame_rms: max_rms,
+        speech_ratio: speech_frames as f32 / total_u32 as f32,
+        max_frame_rms,
     })
 }

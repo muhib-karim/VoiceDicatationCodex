@@ -177,10 +177,10 @@ cargo build --release
 
 | Workload | Pure C# Fallback (ms) | Native Rust `vdc-core` (ms) | Speedup |
 |---|---:|---:|---:|
-| PCM16->F32 + RMS/Peak/ZCR Meter (30s @ 16kHz) | 62.167 | 37.059 | **1.68x** |
-| Cubic Resampler 44.1kHz->16kHz (10s audio, x10) | 37.045 | 66.360 | **0.56x** |
-| Energy+ZCR VAD (30s @ 16kHz, 1,500 frames x20) | 28.511 | 10.237 | **2.79x** |
-| Transcript & Voice-Command Batch (2,000 lines) | 15.908 | 2.791 | **5.70x** |
+| PCM16->F32 + RMS/Peak/ZCR Meter (30s @ 16kHz) | 54.369 | 31.427 | **1.73x** |
+| Cubic Resampler 44.1kHz->16kHz (10s audio, x10) | 30.673 | 12.683 | **2.42x** |
+| Energy+ZCR VAD (30s @ 16kHz, 1,500 frames x20) | 28.657 | 7.858 | **3.65x** |
+| Transcript & Voice-Command Batch (2,000 lines) | 15.158 | 2.865 | **5.29x** |
 
 Run `dotnet run --project benchmarks/VoiceDictationCodex.Benchmarks/VoiceDictationCodex.Benchmarks.csproj -c Release` to reproduce.
 
