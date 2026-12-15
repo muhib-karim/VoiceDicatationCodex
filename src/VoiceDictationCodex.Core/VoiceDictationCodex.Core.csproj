@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VoiceDictationCodex.App" />
+    <InternalsVisibleTo Include="VoiceDictationCodex.Tests" />
+    <InternalsVisibleTo Include="VoiceDictationCodex.Core.Tests" />
+  </ItemGroup>
+</Project>

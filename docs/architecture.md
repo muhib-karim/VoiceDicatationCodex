@@ -10,6 +10,7 @@ VoiceDictationCodex follows a lightweight MVVM architecture designed for Windows
 | ViewModels   | Glue between UI and services. Exposes commands and observable state. |
 | Models       | Immutable records or simple POCOs that describe data flowing through the app. |
 | Services     | Long-running or IO-heavy operations such as downloading models, recording audio, and orchestrating Whisper. |
+| Core (`net8.0`) | Cross-platform DSP, Energy+ZCR VAD, Catmull-Rom resampler, `PcmChunkBuffer`, transcript normalization, log redaction, atomic file writes, and `vdc_core` Rust P/Invoke bridge (`VDC_DISABLE_RUST=1` fallback). |
 
 ## Key flows
 

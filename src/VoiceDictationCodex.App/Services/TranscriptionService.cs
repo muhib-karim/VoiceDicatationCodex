@@ -1,15 +1,19 @@
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using VoiceDictationCodex.Core.Text;
 
 namespace VoiceDictationCodex.Services;
 
-public class TranscriptionService
+public class TranscriptionService : IDisposable
 {
     private readonly IWhisperRuntime _runtime;
     private readonly StringBuilder _buffer = new();
+    private bool _disposed;
+
+    public bool NormalizeOutput { get; set; }
 
     public event EventHandler<string>? TextUpdated;
 
@@ -35,30 +39,46 @@ public class TranscriptionService
         _runtime.Stop();
     }
 
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _runtime.TranscriptionReceived -= HandleTranscriptionLine;
+        GC.SuppressFinalize(this);
+    }
+
     private void HandleTranscriptionLine(object? sender, string line) => ProcessLine(line);
 
     internal void ProcessLine(string line)
     {
         string? chunk = null;
         var isJsonObject = false;
-        try
-        {
-            using var doc = JsonDocument.Parse(line);
 
-            // Only JSON objects are structured output. A bare number, string, true or null is ordinary transcript text.
-            if (doc.RootElement.ValueKind == JsonValueKind.Object)
+        // Avoid throwing JsonException on plain-text lines by checking for a leading '{' first.
+        var trimmed = line.AsSpan().TrimStart();
+        if (!trimmed.IsEmpty && trimmed[0] == '{')
+        {
+            try
             {
-                isJsonObject = true;
-                if (doc.RootElement.TryGetProperty("text", out var textElement)
-                    && textElement.ValueKind == JsonValueKind.String)
+                using var doc = JsonDocument.Parse(line);
+                if (doc.RootElement.ValueKind == JsonValueKind.Object)
                 {
-                    chunk = textElement.GetString();
+                    isJsonObject = true;
+                    if (doc.RootElement.TryGetProperty("text", out var textElement)
+                        && textElement.ValueKind == JsonValueKind.String)
+                    {
+                        chunk = textElement.GetString();
+                    }
                 }
             }
-        }
-        catch (JsonException)
-        {
-            // Non-JSON output from runtime, treated as raw text below.
+            catch (JsonException)
+            {
+                // Non-JSON output from runtime, treated as raw text below.
+            }
         }
 
         string snapshot;
@@ -71,7 +91,13 @@ public class TranscriptionService
                     return;
                 }
 
-                _buffer.Append(chunk);
+                var toAppend = NormalizeOutput ? TranscriptProcessor.Normalize(chunk) : chunk;
+                if (string.IsNullOrWhiteSpace(toAppend))
+                {
+                    return;
+                }
+
+                _buffer.Append(toAppend);
             }
             else
             {
@@ -80,7 +106,20 @@ public class TranscriptionService
                     return;
                 }
 
-                _buffer.AppendLine(line);
+                if (NormalizeOutput)
+                {
+                    var normalized = TranscriptProcessor.Normalize(line);
+                    if (string.IsNullOrWhiteSpace(normalized))
+                    {
+                        return;
+                    }
+
+                    _buffer.AppendLine(normalized);
+                }
+                else
+                {
+                    _buffer.AppendLine(line);
+                }
             }
 
             snapshot = _buffer.ToString();

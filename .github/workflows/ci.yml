@@ -138,3 +138,19 @@ jobs:
       - name: Scan full history
         run: |
           "${RUNNER_TEMP}/gitleaks/gitleaks" git --no-banner --redact --verbose .
+
+  rust-accelerator:
+    name: Rust accelerator (vdc-core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Clippy and release tests
+        working-directory: rust/vdc-core
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test --release
+          cargo build --release

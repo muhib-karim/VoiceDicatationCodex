@@ -1,7 +1,10 @@
 using System;
-using System.IO;
+using System.Buffers;
+using System.Threading;
 using System.Threading.Tasks;
 using NAudio.Wave;
+using VoiceDictationCodex.Core.Audio;
+using VoiceDictationCodex.Core.Native;
 
 namespace VoiceDictationCodex.Services;
 
@@ -29,9 +32,10 @@ public class AudioCaptureService : IAudioCapture
     private readonly object _gate = new();
 
     private IWaveIn? _waveIn;
-    private MemoryStream? _buffer;
+    private PcmChunkBuffer? _buffer;
     private TaskCompletionSource<bool>? _stopped;
     private bool _limitReported;
+    private int _stopping;
 
     public AudioCaptureService()
         : this(CreateDevice, DefaultMaxBufferedBytes, DefaultStopTimeout)
@@ -46,6 +50,8 @@ public class AudioCaptureService : IAudioCapture
     }
 
     public event EventHandler<byte[]>? AudioChunkAvailable;
+
+    public event EventHandler<VdcMeterResult>? AudioLevelMeasured;
 
     public event EventHandler? BufferLimitReached;
 
@@ -72,9 +78,10 @@ public class AudioCaptureService : IAudioCapture
 
             waveIn = _deviceFactory(deviceNumber);
             _waveIn = waveIn;
-            _buffer = new MemoryStream();
+            _buffer = new PcmChunkBuffer(_maxBufferedBytes);
             _stopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             _limitReported = false;
+            Volatile.Write(ref _stopping, 0);
         }
 
         waveIn.DataAvailable += OnDataAvailable;
@@ -93,6 +100,11 @@ public class AudioCaptureService : IAudioCapture
 
     public async Task<byte[]> StopAsync()
     {
+        if (Interlocked.Exchange(ref _stopping, 1) != 0)
+        {
+            return Array.Empty<byte>();
+        }
+
         IWaveIn? waveIn;
         TaskCompletionSource<bool>? stopped;
         lock (_gate)
@@ -103,6 +115,7 @@ public class AudioCaptureService : IAudioCapture
 
         if (waveIn is null || stopped is null)
         {
+            Volatile.Write(ref _stopping, 0);
             return Array.Empty<byte>();
         }
 
@@ -158,17 +171,30 @@ public class AudioCaptureService : IAudioCapture
                 return;
             }
 
-            var room = _maxBufferedBytes - (int)_buffer.Length;
-            var count = Math.Min(room, args.BytesRecorded);
-            if (count > 0)
-            {
-                _buffer.Write(args.Buffer, 0, count);
-            }
-
-            if (count < args.BytesRecorded && !_limitReported)
+            var written = _buffer.Write(args.Buffer.AsSpan(0, args.BytesRecorded));
+            if (written < args.BytesRecorded && !_limitReported)
             {
                 _limitReported = true;
                 limitReached = true;
+            }
+        }
+
+        var levelHandler = AudioLevelMeasured;
+        if (levelHandler is not null && args.BytesRecorded >= 2)
+        {
+            var sampleCount = args.BytesRecorded / 2;
+            var scratch = ArrayPool<float>.Shared.Rent(sampleCount);
+            try
+            {
+                AudioDspProcessor.Pcm16ToFloat32AndMeter(
+                    args.Buffer.AsSpan(0, args.BytesRecorded),
+                    scratch.AsSpan(0, sampleCount),
+                    out var meter);
+                levelHandler(this, meter);
+            }
+            finally
+            {
+                ArrayPool<float>.Shared.Return(scratch);
             }
         }
 
@@ -211,11 +237,20 @@ public class AudioCaptureService : IAudioCapture
             _buffer = null;
             _waveIn = null;
             _stopped = null;
+            Volatile.Write(ref _stopping, 0);
         }
 
         waveIn.DataAvailable -= OnDataAvailable;
         waveIn.RecordingStopped -= OnRecordingStopped;
-        waveIn.Dispose();
+        try
+        {
+            waveIn.Dispose();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Device already disposed.
+        }
+
         return data;
     }
 }

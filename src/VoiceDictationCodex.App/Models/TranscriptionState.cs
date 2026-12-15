@@ -1,3 +1,6 @@
+using System;
+using VoiceDictationCodex.Core.Text;
+
 namespace VoiceDictationCodex.Models;
 
 public class TranscriptionState
@@ -9,7 +12,5 @@ public class TranscriptionState
     public string ModelName { get; set; } = "";
 
     public static int CountWords(string? text)
-        => string.IsNullOrWhiteSpace(text)
-            ? 0
-            : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        => text is null ? 0 : TranscriptProcessor.CountWords(text.AsSpan());
 }

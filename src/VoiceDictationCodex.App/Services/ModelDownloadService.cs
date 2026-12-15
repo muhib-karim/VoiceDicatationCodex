@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -91,7 +92,13 @@ public class ModelDownloadService : IModelDownloader
 
     private async Task DownloadAndVerifyAsync(WhisperModelInfo model, string partialFile, IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        using var response = await _httpClient.GetAsync(GetDownloadUrl(model.Id), HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        var downloadUri = GetDownloadUrl(model.Id);
+        if (!string.Equals(downloadUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Model downloads must use HTTPS.");
+        }
+
+        using var response = await _httpClient.GetAsync(downloadUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
 
         var expectedBytes = model.SizeBytes > 0 ? model.SizeBytes : response.Content.Headers.ContentLength ?? -1L;
@@ -101,20 +108,25 @@ public class ModelDownloadService : IModelDownloader
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         var fileStream = new FileStream(partialFile, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: true);
+        var buffer = ArrayPool<byte>.Shared.Rent(BufferSize);
         try
         {
-            var buffer = new byte[BufferSize];
             while (true)
             {
-                var read = await ReadWithStallTimeoutAsync(stream, buffer, cancellationToken).ConfigureAwait(false);
+                var read = await ReadWithStallTimeoutAsync(stream, buffer, BufferSize, cancellationToken).ConfigureAwait(false);
                 if (read == 0)
                 {
                     break;
                 }
 
+                totalRead += read;
+                if (model.SizeBytes > 0 && totalRead > model.SizeBytes)
+                {
+                    throw new ModelIntegrityException($"Downloaded more than expected {model.SizeBytes} bytes for {model.Id}.");
+                }
+
                 hash.AppendData(buffer, 0, read);
                 await fileStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-                totalRead += read;
 
                 if (expectedBytes > 0)
                 {
@@ -129,9 +141,12 @@ public class ModelDownloadService : IModelDownloader
             }
 
             await fileStream.FlushAsync(cancellationToken).ConfigureAwait(false);
+            fileStream.Flush(flushToDisk: true);
         }
         finally
         {
+            ArrayPool<byte>.Shared.Return(buffer);
+
             // Both streams are closed before the caller moves or deletes the partial file.
             await fileStream.DisposeAsync().ConfigureAwait(false);
             await stream.DisposeAsync().ConfigureAwait(false);
@@ -152,13 +167,13 @@ public class ModelDownloadService : IModelDownloader
         }
     }
 
-    private async Task<int> ReadWithStallTimeoutAsync(Stream stream, byte[] buffer, CancellationToken cancellationToken)
+    private async Task<int> ReadWithStallTimeoutAsync(Stream stream, byte[] buffer, int count, CancellationToken cancellationToken)
     {
         using var stallCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         stallCancellation.CancelAfter(_stallTimeout);
         try
         {
-            return await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), stallCancellation.Token).ConfigureAwait(false);
+            return await stream.ReadAsync(buffer.AsMemory(0, count), stallCancellation.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

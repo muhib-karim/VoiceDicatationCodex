@@ -29,3 +29,15 @@ TestResults/
 coverage*/
 *.trx
 *.cobertura.xml
+
+# Rust accelerator build outputs & native compiled artifacts
+target/
+rust/vdc-core/target/
+*.so
+*.dylib
+*.dll
+*.exe
+*.wasm
+*.pdb
+*.lib
+*.a

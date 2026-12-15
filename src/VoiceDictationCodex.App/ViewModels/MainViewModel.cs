@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
 using VoiceDictationCodex.Models;
+using VoiceDictationCodex.Core.Storage;
 using VoiceDictationCodex.Services;
 
 namespace VoiceDictationCodex.ViewModels;
@@ -15,6 +16,7 @@ namespace VoiceDictationCodex.ViewModels;
 public class MainViewModel : ViewModelBase, IDisposable
 {
     private static readonly Brush RecordingBrush = CreateFrozenBrush(Color.FromRgb(255, 99, 132));
+    private static readonly HttpClient SharedDownloadHttpClient = CreateDownloadHttpClient();
 
     private readonly ModelCatalogService _catalogService = new();
     private readonly IModelRepository _modelRepository;
@@ -126,7 +128,7 @@ public class MainViewModel : ViewModelBase, IDisposable
         Func<string, bool> fileExists)
     {
         _modelRepository = modelRepository;
-        _downloadService = downloader ?? new ModelDownloadService(new HttpClient(), modelRepository);
+        _downloadService = downloader ?? new ModelDownloadService(SharedDownloadHttpClient, modelRepository);
         _runtime = runtime;
         _audioCapture = audioCapture;
         _dialogs = dialogs;
@@ -150,6 +152,11 @@ public class MainViewModel : ViewModelBase, IDisposable
         // Whisper output arrives on a background thread; bound state and commands may only change on the UI thread.
         _transcriptionService.TextUpdated += (_, text) => _dispatcher.Post(() =>
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             ActiveTranscription.Text = text;
             ActiveTranscription.WordCount = TranscriptionState.CountWords(text);
             RaisePropertyChanged(nameof(ActiveTranscription));
@@ -157,6 +164,11 @@ public class MainViewModel : ViewModelBase, IDisposable
         });
         _audioCapture.BufferLimitReached += (_, _) => _dispatcher.Post(() =>
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             _ = StopRecordingAsync("Stopped: recording limit reached");
         });
 
@@ -184,6 +196,22 @@ public class MainViewModel : ViewModelBase, IDisposable
         _audioCapture.Dispose();
         (_runtime as IDisposable)?.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    private static HttpClient CreateDownloadHttpClient()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            ConnectTimeout = TimeSpan.FromSeconds(30)
+        };
+        var client = new HttpClient(handler)
+        {
+            // ModelDownloadService enforces per-chunk stall timeouts; avoid aborting large 1.5 GB downloads at 100s.
+            Timeout = Timeout.InfiniteTimeSpan
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("VoiceDictationCodex/1.0");
+        return client;
     }
 
     private static Brush CreateFrozenBrush(Color color)
@@ -288,7 +316,15 @@ public class MainViewModel : ViewModelBase, IDisposable
 
     private void UpdateModel(WhisperModelInfo updated)
     {
-        var index = AvailableModels.ToList().FindIndex(m => m.Id == updated.Id);
+        var index = -1;
+        for (var i = 0; i < AvailableModels.Count; i++)
+        {
+            if (AvailableModels[i].Id == updated.Id)
+            {
+                index = i;
+                break;
+            }
+        }
         if (index >= 0)
         {
             AvailableModels[index] = updated;
@@ -435,7 +471,7 @@ public class MainViewModel : ViewModelBase, IDisposable
         {
             Directory.CreateDirectory(_exportFolder);
             path = Path.Combine(_exportFolder, $"transcription-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
-            File.WriteAllText(path, ActiveTranscription.Text);
+            AtomicFileStore.WriteAllTextAtomic(path, ActiveTranscription.Text);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

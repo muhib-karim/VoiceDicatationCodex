@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\VoiceDictationCodex.Core\VoiceDictationCodex.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="NAudio" Version="2.4.0" />
   </ItemGroup>
 

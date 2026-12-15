@@ -3,6 +3,10 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31919.166
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoiceDictationCodex.Core", "src\VoiceDictationCodex.Core\VoiceDictationCodex.Core.csproj", "{B4C5A10E-19A2-4C81-9F60-4B18F62D2A10}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoiceDictationCodex.Core.Tests", "tests\VoiceDictationCodex.Core.Tests\VoiceDictationCodex.Core.Tests.csproj", "{D7E8F21B-24B3-4D92-8E71-5C29A73E3B21}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoiceDictationCodex.App", "src\VoiceDictationCodex.App\VoiceDictationCodex.App.csproj", "{2D4D4E5F-2E2A-4DAB-9813-9A79B9FD1234}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoiceDictationCodex.Tests", "tests\VoiceDictationCodex.Tests\VoiceDictationCodex.Tests.csproj", "{8F3C2B71-5A4E-4C1D-9B6E-3E7A1D2C4F58}"
@@ -13,6 +17,14 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B4C5A10E-19A2-4C81-9F60-4B18F62D2A10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4C5A10E-19A2-4C81-9F60-4B18F62D2A10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4C5A10E-19A2-4C81-9F60-4B18F62D2A10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4C5A10E-19A2-4C81-9F60-4B18F62D2A10}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7E8F21B-24B3-4D92-8E71-5C29A73E3B21}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7E8F21B-24B3-4D92-8E71-5C29A73E3B21}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7E8F21B-24B3-4D92-8E71-5C29A73E3B21}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7E8F21B-24B3-4D92-8E71-5C29A73E3B21}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2D4D4E5F-2E2A-4DAB-9813-9A79B9FD1234}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2D4D4E5F-2E2A-4DAB-9813-9A79B9FD1234}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2D4D4E5F-2E2A-4DAB-9813-9A79B9FD1234}.Release|Any CPU.ActiveCfg = Release|Any CPU

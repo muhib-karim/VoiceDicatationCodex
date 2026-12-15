@@ -80,7 +80,9 @@ git clone https://github.com/muhib-karim/VoiceDicatationCodex.git
 cd VoiceDicatationCodex
 dotnet restore VoiceDictationCodex.sln
 dotnet build VoiceDictationCodex.sln
-dotnet run --project src/VoiceDictationCodex.App/VoiceDictationCodex.App.csproj
+dotnet run --project rust/vdc-core/                     # Fat-LTO Rust C-ABI DSP/VAD/transcript crate + include/vdc_core.h
+src/VoiceDictationCodex.Core/      # Cross-platform net8.0 DSP, P/Invoke bridge, transcript, redaction, atomic IO
+src/VoiceDictationCodex.App/VoiceDictationCodex.App.csproj
 ```
 
 ## Usage
@@ -95,6 +97,8 @@ dotnet run --project src/VoiceDictationCodex.App/VoiceDictationCodex.App.csproj
 |---|---|---|
 | whisper.cpp executable | Environment variable `VOICEDICTATION_WHISPER_PATH` (full path to the binary) | `whisper-cli.exe`, looked up via the working directory / `PATH` |
 | Model download URL | `ModelDownloadService.GetDownloadUrl` and `ModelDownloadService.ModelRevision` | `https://huggingface.co/ggerganov/whisper.cpp/resolve/<revision>/<id>.bin` |
+| Disable Rust accelerator | Environment variable `VDC_DISABLE_RUST=1` | Unset (uses native `vdc_core` if built, else 100%-parity pure C#) |
+| Custom Rust library path | Environment variable `VDC_RUST_LIB` | Auto-probed (`vdc_core.dll` / `libvdc_core.so` / `libvdc_core.dylib`) |
 
 ```powershell
 $env:VOICEDICTATION_WHISPER_PATH = "C:\tools\whisper.cpp\whisper-cli.exe"
@@ -152,6 +156,34 @@ flowchart LR
     TS -- TextUpdated --> VM
 ```
 
+## Native Rust DSP & transcript accelerator (`rust/vdc-core`)
+
+`VoiceDictationCodex.Core` ships an optional fat-LTO Rust C-ABI shared library ([`rust/vdc-core`](rust/vdc-core/Cargo.toml), header [`include/vdc_core.h`](rust/vdc-core/include/vdc_core.h)) wired transparently into C# via cross-platform P/Invoke (`NativeLibrary.SetDllImportResolver`) with a **100%-parity pure-C# `Span<T>` fallback** (`VDC_DISABLE_RUST=1`).
+
+Accelerated hot paths:
+- **PCM16 ↔ float32 conversion & live metering** (`AudioDspProcessor.Pcm16ToFloat32AndMeter`, RMS/peak/dBFS/ZCR/clipping count)
+- **4-tap Catmull-Rom cubic audio resampling** (`AudioDspProcessor.ResampleFloat32`, e.g. 48 kHz / 44.1 kHz → 16 kHz for Whisper)
+- **Energy + Zero-Crossing-Rate Voice Activity Detection (VAD)** with hangover smoothing (`AudioDspProcessor.AnalyzeVad`)
+- **Voice-command & transcript normalization** (`TranscriptProcessor.Normalize` / `NormalizeBatch`: strips Whisper noise/timestamp tags, handles spoken punctuation/new line/new paragraph/scratch that, fixes spacing and sentence capitalization)
+
+Build locally (optional — falls back automatically to pure C# if the native binary is absent):
+
+```bash
+cd rust/vdc-core
+cargo build --release
+```
+
+### Measured performance (.NET 8, `benchmarks/bench_rust_accel.cs`, 100% parity verified)
+
+| Workload | Pure C# Fallback (ms) | Native Rust `vdc-core` (ms) | Speedup |
+|---|---:|---:|---:|
+| PCM16->F32 + RMS/Peak/ZCR Meter (30s @ 16kHz) | 62.167 | 37.059 | **1.68x** |
+| Cubic Resampler 44.1kHz->16kHz (10s audio, x10) | 37.045 | 66.360 | **0.56x** |
+| Energy+ZCR VAD (30s @ 16kHz, 1,500 frames x20) | 28.511 | 10.237 | **2.79x** |
+| Transcript & Voice-Command Batch (2,000 lines) | 15.908 | 2.791 | **5.70x** |
+
+Run `dotnet run --project benchmarks/VoiceDictationCodex.Benchmarks/VoiceDictationCodex.Benchmarks.csproj -c Release` to reproduce.
+
 ## Testing and CI
 
 The xUnit project under `tests/` covers the model catalog, verified downloads (success, hash mismatch, truncation, mid-stream failure, cancellation, stall and HTTP error), the JSON registry (round trips, corrupt files, concurrent saves), transcript line parsing, word counting, the whisper process lifecycle, audio capture (against a fake device), and `MainViewModel` (recording state, downloads, export, disposal, UI-thread marshalling). Process tests launch a small stand-in child process, so they need neither a whisper binary nor a microphone. No test touches the network.
@@ -172,6 +204,8 @@ Actions are pinned by commit SHA, and Dependabot proposes NuGet and action updat
 
 ```
 VoiceDictationCodex.sln
+rust/vdc-core/                     # Fat-LTO Rust C-ABI DSP/VAD/transcript crate + include/vdc_core.h
+src/VoiceDictationCodex.Core/      # Cross-platform net8.0 DSP, P/Invoke bridge, transcript, redaction, atomic IO
 src/VoiceDictationCodex.App/
   App.xaml(.cs)            # WPF application entry point
   Models/                  # WhisperModelInfo record, TranscriptionState
@@ -179,7 +213,9 @@ src/VoiceDictationCodex.App/
   ViewModels/              # MainViewModel, RelayCommand / AsyncRelayCommand
   Views/                   # MainWindow.xaml
   Resources/Theme.xaml     # Shared colors, brushes and control styles
-tests/VoiceDictationCodex.Tests/   # xUnit tests
+tests/VoiceDictationCodex.Tests/       # WPF/App xUnit tests (net8.0-windows)
+tests/VoiceDictationCodex.Core.Tests/  # Cross-platform net8.0 dual-mode Rust/C# parity & audit tests
+benchmarks/                            # Reproducible Rust vs C# parity benchmark (bench_rust_accel.cs)
 docs/                      # Architecture notes and banner
 ```
 

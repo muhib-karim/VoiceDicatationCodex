@@ -1,20 +1,22 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.IO;
-using System.Text.Json;
+using VoiceDictationCodex.Core.Storage;
 using VoiceDictationCodex.Models;
 
 namespace VoiceDictationCodex.Services;
 
-public class JsonModelRepository : IModelRepository
+public class JsonModelRepository : IModelRepository, IDisposable
 {
     private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
 
     private readonly string _metadataPath;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private bool _disposed;
 
     public JsonModelRepository()
         : this(AppPaths.MetadataFolder)
@@ -65,12 +67,27 @@ public class JsonModelRepository : IModelRepository
                 models.Add(model);
             }
 
-            await WriteAtomicallyAsync(models, cancellationToken).ConfigureAwait(false);
+            await AtomicFileStore.WriteStreamAtomicAsync(
+                _metadataPath,
+                (stream, ct) => JsonSerializer.SerializeAsync(stream, models, SerializerOptions, ct),
+                cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _gate.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     private async Task<List<WhisperModelInfo>> LoadCoreAsync(CancellationToken cancellationToken)
@@ -117,31 +134,6 @@ public class JsonModelRepository : IModelRepository
         return result;
     }
 
-    private async Task WriteAtomicallyAsync(List<WhisperModelInfo> models, CancellationToken cancellationToken)
-    {
-        // Write the new content next to the file and swap it in, so a crash never leaves truncated JSON.
-        var tempPath = _metadataPath + ".tmp";
-        try
-        {
-            var stream = File.Create(tempPath);
-            try
-            {
-                await JsonSerializer.SerializeAsync(stream, models, SerializerOptions, cancellationToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                await stream.DisposeAsync().ConfigureAwait(false);
-            }
-
-            File.Move(tempPath, _metadataPath, overwrite: true);
-        }
-        catch
-        {
-            TryDelete(tempPath);
-            throw;
-        }
-    }
-
     private void QuarantineCorruptFile()
     {
         try
@@ -155,22 +147,6 @@ public class JsonModelRepository : IModelRepository
         catch (UnauthorizedAccessException)
         {
             // Best effort, as above.
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (IOException)
-        {
-            // Best effort.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Best effort.
         }
     }
 }
