@@ -24,11 +24,15 @@
   <img alt="Top language" src="https://img.shields.io/github/languages/top/muhib-karim/VoiceDicatationCodex">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4">
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6">
-  <img alt="Status: prototype" src="https://img.shields.io/badge/status-prototype-orange">
+  <img alt="Status: Superseded / Maintenance Archive" src="https://img.shields.io/badge/status-superseded_archive-lightgrey">
   <a href="https://github.com/muhib-karim/VoiceDicatationCodex/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
   <a href="https://github.com/muhib-karim/VoiceDicatationCodex/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
   <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
 </p>
+
+> [!WARNING]
+> **Superseded / Maintenance Archive:** `VoiceDicatationCodex` is an archived Windows-only prototype and is **no longer actively developed**.
+> Use **[Humming Keyboard](https://github.com/muhib-karim/humming-keyboard)** for the active **5-platform** (Android, iOS, Windows, macOS, and Linux) offline voice dictation successor with live transcription, Command Mode, Meeting Notepad, and MCP server support.
 
 ---
 
@@ -82,10 +86,8 @@ See [Roadmap and limitations](#roadmap-and-limitations).
 git clone https://github.com/muhib-karim/VoiceDicatationCodex.git
 cd VoiceDicatationCodex
 dotnet restore VoiceDictationCodex.sln
-dotnet build VoiceDictationCodex.sln
-dotnet run --project rust/vdc-core/                     # Fat-LTO Rust C-ABI DSP/VAD/transcript crate + include/vdc_core.h
-src/VoiceDictationCodex.Core/      # Cross-platform net8.0 DSP, P/Invoke bridge, transcript, redaction, atomic IO
-src/VoiceDictationCodex.App/VoiceDictationCodex.App.csproj
+dotnet build VoiceDictationCodex.sln -c Release
+dotnet test VoiceDictationCodex.sln -c Release
 ```
 
 ## Usage
