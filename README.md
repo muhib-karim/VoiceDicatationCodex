@@ -25,6 +25,9 @@
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4">
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6">
   <img alt="Status: prototype" src="https://img.shields.io/badge/status-prototype-orange">
+  <a href="https://github.com/muhib-karim/VoiceDicatationCodex/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/VoiceDicatationCodex/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
 </p>
 
 ---
@@ -241,6 +244,17 @@ Fixed in that round and no longer issues: transcript updates arriving off the UI
 
 Issues and pull requests are welcome. Please keep each pull request focused and say how you tested it. Never commit model files (`*.bin`, `*.gguf`) or audio recordings; `.gitignore` excludes them.
 
+
+## Support
+
+<p align="center">
+  If <strong>Voice Dictation Codex</strong> saves you time, consider supporting ongoing development:
+</p>
+<p align="center">
+  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
+  </a>
+</p>
 ## License
 
 [MIT](LICENSE) © 2026 Muhib Al Karim
