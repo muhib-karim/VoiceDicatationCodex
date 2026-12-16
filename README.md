@@ -32,7 +32,7 @@
 
 > [!WARNING]
 > **Superseded / Maintenance Archive:** `VoiceDicatationCodex` is an archived Windows-only prototype and is **no longer actively developed**.
-> Use **[Humming Keyboard](https://github.com/muhib-karim/humming-keyboard)** for the active **5-platform** (Android, iOS, Windows, macOS, and Linux) offline voice dictation successor with live transcription, Command Mode, Meeting Notepad, and MCP server support.
+> Use **[Humming Keyboard](https://github.com/muhib-karim/humming-keyboard)** ([website](https://muhib-karim.github.io/humming-keyboard/)) for the active **5-platform** (Android, iOS, Windows, macOS, and Linux) offline voice dictation successor with live transcription, Command Mode, Meeting Notepad, and MCP server support, maintained by [Muhib Al Karim](https://muhibkarim.me/).
 
 ---
 
@@ -244,7 +244,7 @@ Fixed in that round and no longer issues: transcript updates arriving off the UI
 
 ## Contributing
 
-Issues and pull requests are welcome. Please keep each pull request focused and say how you tested it. Never commit model files (`*.bin`, `*.gguf`) or audio recordings; `.gitignore` excludes them.
+This repository is archived and read-only. Active development has moved to **[Humming Keyboard](https://github.com/muhib-karim/humming-keyboard)**. Never commit model files (`*.bin`, `*.gguf`) or audio recordings; `.gitignore` excludes them.
 
 
 ## Support
@@ -259,4 +259,4 @@ Issues and pull requests are welcome. Please keep each pull request focused and 
 </p>
 ## License
 
-[MIT](LICENSE) © 2026 Muhib Al Karim
+[MIT](LICENSE) © 2026 [Muhib Al Karim](https://muhibkarim.me/)

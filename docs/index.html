@@ -3,68 +3,136 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Voice Dictation Codex | muhib-karim</title>
-  <meta name="description" content="Offline Windows voice dictation built in C# and .NET 8 WPF (MVVM): SHA-256 verified whisper.cpp GGML models and NAudio.">
-  <meta property="og:title" content="Voice Dictation Codex">
-  <meta property="og:description" content="Offline Windows voice dictation built in C# and .NET 8 WPF (MVVM): SHA-256 verified whisper.cpp GGML models and NAudio.">
+  <title>Voice Dictation Codex (Archived) | Superseded by Humming Keyboard</title>
+  <meta name="description" content="VoiceDictationCodex is an archived Windows .NET 8 WPF prototype superseded by Humming Keyboard for 5-platform offline voice dictation.">
+  <meta property="og:title" content="Voice Dictation Codex (Archived)">
+  <meta property="og:description" content="Archived Windows .NET 8 WPF whisper.cpp prototype superseded by Humming Keyboard.">
   <meta property="og:image" content="https://muhib-karim.github.io/VoiceDicatationCodex/assets/brand/banner.png">
+  <link rel="canonical" href="https://muhib-karim.github.io/VoiceDicatationCodex/">
   <link rel="icon" type="image/svg+xml" href="./assets/brand/logo.svg">
   <style>
     :root {
-      --bg: #F6F4EE;
-      --surface: #EAE5DA;
-      --ink: #15181C;
-      --muted: #4B5563;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #475569;
       --accent: #0F766E;
-      --accent2: #1D4ED8;
-      --btn-fg: #FFFFFF;
+      --accent-ink: #FFFFFF;
+      --cobalt: #1D4ED8;
+      --warn-bg: #FFFBEB;
+      --warn-border: #D97706;
+      --warn-ink: #92400E;
+      --code-bg: #0F172A;
+      --code-fg: #F8FAFC;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Noto Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      font-weight: 400;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
     }
-    .bar { height: 6px; background: var(--accent); width: 100%; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 72px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 48px; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .bar { height: 4px; background: var(--accent); width: 100%; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 24px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
-    .brand img { width: 40px; height: 40px; border-radius: 6px; }
-    .brand strong { font-size: 20px; font-weight: 700; }
-    .nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    .brand img { width: 40px; height: 40px; border-radius: 8px; }
+    .brand strong { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+    .nav { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
       display: inline-block;
-      padding: 10px 16px;
-      border-radius: 4px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
+      transition: border-color .18s ease, transform .18s ease;
     }
-    .btn-primary { background: var(--accent); color: var(--btn-fg); }
-    .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; font-weight: 700; }
-    .hero p { font-size: 20px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 44px; }
-    .metric { background: var(--surface); border-radius: 6px; padding: 18px 20px; }
-    .metric strong { display: block; font-size: 20px; font-weight: 700; color: var(--ink); }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 32px;
+    }
+    .notice-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--warn-ink);
+      margin-bottom: 6px;
+    }
+    .notice p { margin: 0 0 14px; color: var(--ink); max-width: 78ch; }
+    .hero h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.15; margin: 0 0 14px; font-weight: 700; letter-spacing: -0.02em; }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0 0 24px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 36px; }
+    .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+    .metric strong { display: block; font-size: 18px; font-weight: 700; color: var(--ink); }
     .metric span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
-    .cmd-panel { background: var(--surface); border-radius: 8px; padding: 24px; margin-bottom: 44px; }
-    .cmd-panel h2 { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
-    .cmd-box { background: #15181C; color: #F6F4EE; border-radius: 6px; padding: 14px 16px; font-size: 15px; overflow-x: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 36px; }
-    .card { background: var(--surface); border-radius: 8px; padding: 24px; }
-    .kicker { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .card h3 { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
+    .cmd-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin-bottom: 36px; }
+    .cmd-panel h2 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+    .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px; color: var(--accent); }
+    .kicker.cobalt { color: var(--cobalt); }
+    .card h3 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
     .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
     .card li { margin: 6px 0; }
-    .poster { width: 100%; border-radius: 8px; display: block; }
-    .footer { margin-top: 56px; font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    .footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .poster { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer a { font-weight: 600; }
+    .repo-badges-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .repo-badges-bar img { height: 24px; display: block; }
+    .bmc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFDD00;
+      color: #0B1320;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.2;
+      border: 1px solid #E5C100;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+      .btn:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -76,54 +144,95 @@
         <strong>Voice Dictation Codex</strong>
       </a>
       <div class="nav">
-        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex">GitHub</a>
-        <a class="btn btn-primary" href="https://github.com/muhib-karim/VoiceDicatationCodex#readme">Documentation</a>
+        <a class="btn" href="https://muhibkarim.me/">muhibkarim.me</a>
+        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex">Archived Repo</a>
+        <a class="btn btn-primary" href="https://muhib-karim.github.io/humming-keyboard/">Humming Keyboard</a>
       </div>
     </header>
-    <section class="hero">
-      <h1>Voice Dictation Codex</h1>
-      <p>Offline Windows voice dictation built in C# and .NET 8 WPF (MVVM): SHA-256 verified whisper.cpp GGML models and NAudio.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/muhib-karim/VoiceDicatationCodex">View Repository</a>
-        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex/releases">Releases</a>
-        <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex/blob/main/SECURITY.md">Security</a>
-      </div>
-    </section>
-    <section class="metrics"><div class="metric"><strong>.NET 8 + Rust</strong><span>Fat-LTO C-ABI DSP/VAD/text core (up to 5.29x) + 100% C# fallback</span></div><div class="metric"><strong>SHA-256 Models</strong><span>Verified whisper.cpp GGML weights</span></div><div class="metric"><strong>100% Offline</strong><span>NAudio mic capture, zero cloud keys</span></div></section>
-    <section class="cmd-panel">
-      <h2>Quickstart</h2>
-      <div class="cmd-box">git clone https://github.com/muhib-karim/VoiceDicatationCodex.git &amp;&amp; cd VoiceDicatationCodex &amp;&amp; dotnet build</div>
-    </section>
-    <section class="grid">
+
+    <main>
+      <section class="notice" aria-label="Superseded and archived notice">
+        <span class="notice-kicker">Superseded / Archived</span>
+        <p><strong>VoiceDictationCodex</strong> is an archived Windows-only .NET 8 WPF prototype (end-to-end live audio-to-Whisper streaming was not completed). It has been superseded by <a href="https://muhib-karim.github.io/humming-keyboard/"><strong>Humming Keyboard</strong></a> (<a href="https://github.com/muhib-karim/humming-keyboard">GitHub</a>), the active 5-platform offline voice dictation app maintained by <a href="https://muhibkarim.me/">Muhib Al Karim</a>.</p>
+        <div class="actions" style="margin-bottom:0">
+          <a class="btn btn-primary" href="https://muhib-karim.github.io/humming-keyboard/">Open Humming Keyboard</a>
+          <a class="btn" href="https://github.com/muhib-karim/humming-keyboard">Humming Keyboard Repo</a>
+          <a class="btn" href="https://muhibkarim.me/">muhibkarim.me</a>
+        </div>
+      </section>
+
+      <section class="hero">
+        <h1>Voice Dictation Codex</h1>
+        <p>Archived Windows desktop prototype built in C# and .NET 8 WPF (MVVM), featuring SHA-256 verified whisper.cpp GGML model management, NAudio capture, and a Rust C-ABI DSP accelerator.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex">View Archived Repository</a>
+          <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex#readme">Read README</a>
+          <a class="btn" href="https://github.com/muhib-karim/VoiceDicatationCodex/blob/main/SECURITY.md">Security</a>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <div class="metric"><strong>.NET 8 + Rust</strong><span>Fat-LTO C-ABI DSP/VAD/text core (up to 5.29x) + 100% C# fallback</span></div>
+        <div class="metric"><strong>SHA-256 Models</strong><span>Verified whisper.cpp GGML weights</span></div>
+        <div class="metric"><strong>Archived Prototype</strong><span>Superseded by Humming Keyboard across 5 platforms</span></div>
+      </section>
+
+      <section class="cmd-panel">
+        <h2>Build archived snapshot (Windows)</h2>
+        <div class="cmd-box">git clone https://github.com/muhib-karim/VoiceDicatationCodex.git &amp;&amp; cd VoiceDicatationCodex &amp;&amp; dotnet build</div>
+      </section>
+
+      <section class="grid">
         <div class="card">
-          <div class="kicker" style="color:#0F766E">01 CAPTURE</div>
+          <div class="kicker">01 CAPTURE</div>
           <h3>Windows Audio</h3>
-          <ul><li>Pooled PCM capture + Energy/ZCR VAD &amp; cubic resampling</li><li>Native .NET 8 WPF MVVM user interface</li><li>Zero cloud accounts or external API keys</li><li>Runs completely offline on local hardware</li></ul>
+          <ul>
+            <li>Pooled PCM capture + Energy/ZCR VAD &amp; cubic resampling</li>
+            <li>Native .NET 8 WPF MVVM user interface</li>
+            <li>Zero cloud accounts or external API keys</li>
+            <li>Runs completely offline on local hardware</li>
+          </ul>
         </div>
         <div class="card">
-          <div class="kicker" style="color:#1D4ED8">02 VERIFY</div>
+          <div class="kicker cobalt">02 VERIFY</div>
           <h3>Trusted Models</h3>
-          <ul><li>Downloads whisper.cpp GGML model files</li><li>Verifies SHA-256 checksums before execution</li><li>Isolates inference in local Whisper process</li><li>Deterministic catalog and model lifecycle</li></ul>
+          <ul>
+            <li>Downloads whisper.cpp GGML model files</li>
+            <li>Verifies SHA-256 checksums before execution</li>
+            <li>Isolates inference in local Whisper process</li>
+            <li>Deterministic catalog and model lifecycle</li>
+          </ul>
         </div>
         <div class="card">
-          <div class="kicker" style="color:#0F766E">03 BUILD</div>
-          <h3>CI and Security</h3>
-          <ul><li>Automated .NET build and test workflows</li><li>C# CodeQL static security scanning</li><li>Dependabot NuGet maintenance enabled</li><li>MIT open-source Windows desktop utility</li></ul>
-        </div></section>
-    <img class="poster" src="./assets/brand/poster.png" alt="Voice Dictation Codex architecture overview">
+          <div class="kicker">03 ARCHIVE</div>
+          <h3>CI &amp; Preservation</h3>
+          <ul>
+            <li>Read-only archived Windows desktop prototype</li>
+            <li>.NET build, test, format, and CodeQL checks preserved</li>
+            <li>Active successor: <a href="https://github.com/muhib-karim/humming-keyboard">Humming Keyboard</a></li>
+            <li>MIT open-source license</li>
+          </ul>
+        </div>
+      </section>
+
+      <img class="poster" src="./assets/brand/poster.png" alt="Voice Dictation Codex architecture overview">
+    </main>
+
     <footer class="footer">
-      <span>MIT License · muhib-karim/VoiceDicatationCodex</span>
-      <span><a href="https://github.com/muhib-karim/VoiceDicatationCodex">Source</a> · <a href="https://github.com/muhib-karim/VoiceDicatationCodex/issues">Issues</a></span>
-    <div style="width:100%;display:flex;justify-content:center;margin-top:10px"><a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#FFDD00;color:#0B1320;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px;line-height:1.2;border:1px solid #E5C100"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg><span>Buy Me a Coffee</span></a></div>
-<!-- REPO_BADGES_BAR:START -->
-<div class="repo-badges-bar" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:14px auto 8px;width:100%">
-  <a href="https://github.com/muhib-karim/VoiceDicatationCodex/stargazers" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/stars/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars" style="height:26px"></a>
-  <a href="https://github.com/muhib-karim/VoiceDicatationCodex/network/members" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/forks/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks" style="height:26px"></a>
-  <a href="https://github.com/muhib-karim/VoiceDicatationCodex/blob/main/LICENSE" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/license/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=A78BFA&label=License" alt="License" style="height:26px"></a>
-  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee" style="height:26px"></a>
-</div>
-<!-- REPO_BADGES_BAR:END -->
-</footer>
+      <div class="footer-row">
+        <span>MIT License · <a href="https://muhibkarim.me/">Muhib Al Karim</a> · <a href="https://muhib-karim.github.io/humming-keyboard/">Humming Keyboard</a></span>
+        <span><a href="https://github.com/muhib-karim/VoiceDicatationCodex">Archived Source</a> · <a href="https://github.com/muhib-karim/humming-keyboard">Active Successor</a></span>
+      </div>
+      <!-- REPO_BADGES_BAR:START -->
+      <div class="repo-badges-bar">
+        <a href="https://github.com/muhib-karim/VoiceDicatationCodex" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/status-archived-475569?style=for-the-badge" alt="Archived Status"></a>
+        <a href="https://github.com/muhib-karim/VoiceDicatationCodex/stargazers" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/stars/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
+        <a href="https://github.com/muhib-karim/VoiceDicatationCodex/network/members" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/forks/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
+        <a href="https://github.com/muhib-karim/VoiceDicatationCodex/blob/main/LICENSE" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/license/muhib-karim/VoiceDicatationCodex?style=for-the-badge&color=0F766E&label=License" alt="License"></a>
+        <a class="bmc-btn" href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg><span>Buy Me a Coffee</span></a>
+      </div>
+      <!-- REPO_BADGES_BAR:END -->
+    </footer>
   </div>
 </body>
 </html>
